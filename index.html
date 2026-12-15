@@ -66,7 +66,8 @@ p{color:#c0c4dd;margin:6px 0;font-size:14px;line-height:1.8}
 #feedback{position:absolute;top:39%;width:100%;text-align:center;font:italic 1000 24px Arial;text-shadow:0 2px 10px #000;pointer-events:none}
 #feedback b{display:block;font-size:40px}
 [hidden],.playing header,.playing #menu{display:none!important}
-.playing{overflow:hidden;overscroll-behavior:none;background-color:#080b18}
+.playing{overflow:hidden;overscroll-behavior:none;background-color:#080b18;touch-action:manipulation}
+.playing main,.playing main *{touch-action:none;-webkit-touch-callout:none}
 .playing main{padding:0;max-width:540px}
 .playing .layout{display:block}
 .playing #deck{height:100dvh;border-radius:0;border:none;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
@@ -575,6 +576,14 @@ function hit(id,l){
   if(mode!=='play')return
   const r=judge(song.groups[idx],t,l,song.window)
   if(r)register(r,l)
+}
+// Keep lane input on pointerdown. Block native tap zoom separately, including
+// touches that land just outside the lanes on a tablet.
+function blockPlayZoom(e){
+  if(mode==='play'&&e.cancelable&&!e.target.closest('button,dialog'))e.preventDefault()
+}
+for(const type of ['touchstart','touchend','gesturestart','dblclick']){
+  document.body.addEventListener(type,blockPlayZoom,{passive:false})
 }
 $('field').onpointerdown=e=>{
   if(e.button!==0)return
